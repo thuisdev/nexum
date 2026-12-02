@@ -144,6 +144,7 @@ export default function FreelancerDashboard() {
       await acceptInvite(projectId)
       navigate(ROUTES.project(projectId))
     } catch (err) {
+      if (isUnauthorized(err)) return
       setError(getApiErrorMessage(err, 'Could not accept invite'))
     } finally {
       setAcceptingId(null)
@@ -160,6 +161,7 @@ export default function FreelancerDashboard() {
       setDeclineReason('')
       setProjects((prev) => prev.filter((project) => project.id !== declinedId))
     } catch (err) {
+      if (isUnauthorized(err)) return
       setError(getApiErrorMessage(err, 'Could not decline invite'))
     } finally {
       setDeclineLoading(false)
@@ -175,6 +177,7 @@ export default function FreelancerDashboard() {
         prev.filter((application) => application.project.id !== projectId),
       )
     } catch (err) {
+      if (isUnauthorized(err)) return
       setError(getApiErrorMessage(err, 'Could not withdraw application'))
     } finally {
       setWithdrawingId(null)
