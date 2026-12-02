@@ -90,6 +90,10 @@ function isCompletedMilestone(status: string) {
   return COMPLETED_MILESTONE_STATUSES.has(status)
 }
 
+function isUnauthorized(error: unknown) {
+  return axios.isAxiosError(error) && error.response?.status === 401
+}
+
 function resolveParties(
   project: Project | null,
   preview: ProjectPreview | null,
@@ -330,6 +334,7 @@ function ProjectDetailContent() {
       void markProjectNotificationsRead(id).catch(() => undefined)
       await refreshProjectAfterMutate()
     } catch (err) {
+      if (isUnauthorized(err)) return
       setError(getApiErrorMessage(err, 'Could not accept invite'))
     } finally {
       setActionLoading(false)
@@ -345,6 +350,7 @@ function ProjectDetailContent() {
       setDeclineReason('')
       navigate(ROUTES.freelancerDashboard)
     } catch (err) {
+      if (isUnauthorized(err)) return
       setError(getApiErrorMessage(err, 'Could not decline invite'))
     } finally {
       setActionLoading(false)
@@ -359,6 +365,7 @@ function ProjectDetailContent() {
       setMyApplication(null)
       setError(null)
     } catch (err) {
+      if (isUnauthorized(err)) return
       setError(getApiErrorMessage(err, 'Could not withdraw application'))
     } finally {
       setActionLoading(false)
@@ -377,6 +384,7 @@ function ProjectDetailContent() {
       setReviewOpen(false)
       setError(null)
     } catch (err) {
+      if (isUnauthorized(err)) return
       setError(getApiErrorMessage(err, 'Could not submit review'))
     } finally {
       setActionLoading(false)
@@ -390,6 +398,7 @@ function ProjectDetailContent() {
       await fundProject(id)
       await refreshProjectAfterMutate()
     } catch (err) {
+      if (isUnauthorized(err)) return
       setError(getApiErrorMessage(err, 'Could not fund project'))
     } finally {
       setActionLoading(false)
@@ -406,6 +415,7 @@ function ProjectDetailContent() {
       setApplyPitch('')
       setError(null)
     } catch (err) {
+      if (isUnauthorized(err)) return
       setError(getApiErrorMessage(err, 'Could not send application'))
     } finally {
       setActionLoading(false)
@@ -457,6 +467,7 @@ function ProjectDetailContent() {
       await refreshProjectAfterMutate()
       setError(null)
     } catch (err) {
+      if (isUnauthorized(err)) return
       setError(getApiErrorMessage(err, 'Could not cancel invite'))
     } finally {
       setActionLoading(false)
@@ -581,6 +592,7 @@ function ProjectDetailContent() {
       await deleteProject(id)
       navigate(ROUTES.clientDashboard)
     } catch (err) {
+      if (isUnauthorized(err)) return
       setError(getApiErrorMessage(err, 'Could not delete project'))
       setDeleteOpen(false)
     } finally {
@@ -596,6 +608,7 @@ function ProjectDetailContent() {
       setProject(full)
       setCancelOpen(false)
     } catch (err) {
+      if (isUnauthorized(err)) return
       setError(getApiErrorMessage(err, 'Could not cancel project'))
       setCancelOpen(false)
     } finally {
@@ -618,6 +631,7 @@ function ProjectDetailContent() {
       setDisputeOpen(false)
       await refreshProjectAfterMutate()
     } catch (err) {
+      if (isUnauthorized(err)) return
       setError(getApiErrorMessage(err, 'Could not open dispute'))
     } finally {
       setActionLoading(false)
@@ -632,6 +646,7 @@ function ProjectDetailContent() {
       await refreshProjectAfterMutate()
       setResolveOpen(true)
     } catch (err) {
+      if (isUnauthorized(err)) return
       setError(getApiErrorMessage(err, 'Could not start dispute review'))
     } finally {
       setActionLoading(false)
@@ -646,6 +661,7 @@ function ProjectDetailContent() {
       setResolveOpen(false)
       await refreshProjectAfterMutate()
     } catch (err) {
+      if (isUnauthorized(err)) return
       setError(getApiErrorMessage(err, 'Could not resolve dispute'))
     } finally {
       setActionLoading(false)
@@ -679,6 +695,7 @@ function ProjectDetailContent() {
       if (id) await refreshActivity(id)
       closeSubmitDialog()
     } catch (err) {
+      if (isUnauthorized(err)) return
       setError(getApiErrorMessage(err, 'Could not submit work'))
     } finally {
       setActionLoading(false)
@@ -694,6 +711,7 @@ function ProjectDetailContent() {
       if (id) await refreshActivity(id)
       closeApproveDialog()
     } catch (err) {
+      if (isUnauthorized(err)) return
       setError(getApiErrorMessage(err, 'Could not approve milestone'))
     } finally {
       setActionLoading(false)
@@ -709,6 +727,7 @@ function ProjectDetailContent() {
       if (id) await refreshActivity(id)
       closeReturnDialog()
     } catch (err) {
+      if (isUnauthorized(err)) return
       setError(getApiErrorMessage(err, 'Could not request changes'))
     } finally {
       setActionLoading(false)
@@ -720,6 +739,7 @@ function ProjectDetailContent() {
       setError(null)
       await downloadMilestoneAttachment(milestoneId)
     } catch (err) {
+      if (isUnauthorized(err)) return
       setError(getApiErrorMessage(err, 'Could not download attachment'))
     }
   }
