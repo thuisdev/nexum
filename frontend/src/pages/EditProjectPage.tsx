@@ -233,6 +233,7 @@ function EditProjectContent() {
       })
       navigate(ROUTES.project(id))
     } catch (err) {
+      if (axios.isAxiosError(err) && err.response?.status === 401) return
       setSubmitError(getApiErrorMessage(err, 'Could not save project'))
     } finally {
       setSubmitting(false)
