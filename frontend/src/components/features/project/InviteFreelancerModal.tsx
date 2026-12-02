@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/Input'
 import { Modal, ModalActions } from '@/components/ui/Modal'
 import { getApiErrorMessage } from '@/lib/getApiErrorMessage'
 import { inviteFreelancer } from '@/lib/projects.api'
+import axios from 'axios'
 
 export type InviteFreelancerModalProps = {
   open: boolean
@@ -45,6 +46,7 @@ export function InviteFreelancerModal({
       onSuccess?.()
       handleClose()
     } catch (err) {
+      if (axios.isAxiosError(err) && err.response?.status === 401) return
       setError(getApiErrorMessage(err, 'Could not send invite'))
     } finally {
       setLoading(false)
