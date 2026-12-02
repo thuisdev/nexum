@@ -22,6 +22,7 @@ import {
   type CreateProjectFormInput,
 } from '@/lib/validation'
 import { ROUTES } from '@/router/routes'
+import axios from 'axios'
 
 function emptyMilestone(): MilestoneRowData {
   return {
@@ -131,6 +132,7 @@ export default function CreateProjectPage() {
           : `${ROUTES.project(project.id)}?invite=1`,
       )
     } catch (err) {
+      if (axios.isAxiosError(err) && err.response?.status === 401) return
       setSubmitError(getApiErrorMessage(err, 'Could not create project'))
     } finally {
       setSubmitting(false)
