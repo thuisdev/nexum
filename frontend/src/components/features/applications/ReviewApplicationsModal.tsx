@@ -82,6 +82,7 @@ export function ReviewApplicationsModal({
       onUpdated?.()
       onClose()
     } catch (err) {
+      if (axios.isAxiosError(err) && err.response?.status === 401) return
       setError(getApiErrorMessage(err, 'Could not accept application'))
     } finally {
       setPendingAction(null)
@@ -100,6 +101,7 @@ export function ReviewApplicationsModal({
       onUpdated?.()
       if (remaining.length === 0) onClose()
     } catch (err) {
+      if (axios.isAxiosError(err) && err.response?.status === 401) return
       setError(getApiErrorMessage(err, 'Could not reject application'))
     } finally {
       setPendingAction(null)
