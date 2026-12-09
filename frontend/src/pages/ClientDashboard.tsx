@@ -21,6 +21,7 @@ import { projectToClientCardProps } from '@/lib/projectDisplay'
 import { ROUTES } from '@/router/routes'
 import { useAuth } from '@/hooks/useAuth'
 import type { Project } from '@/types/project'
+import axios from 'axios'
 
 type ClientFilter = 'all' | 'drafts' | 'active'
 
@@ -37,15 +38,11 @@ export default function ClientDashboard() {
   const [showClosed, setShowClosed] = useState(false)
 
   const refreshProjects = useCallback(async () => {
-    setLoading(true)
-    setError(null)
     try {
       const data = await listProjects()
       setProjects(data)
-    } catch (err) {
-      setError(getApiErrorMessage(err, 'Could not load projects'))
-    } finally {
-      setLoading(false)
+    } catch {
+      // Invite / review already succeeded — keep the current list.
     }
   }, [])
 
@@ -54,18 +51,18 @@ export default function ClientDashboard() {
 
     listProjects()
       .then((data) => {
-        if (!cancelled) {
-          setProjects(data)
-          setError(null)
-        }
+        if (cancelled) return
+        setProjects(data)
+        setError(null)
+        setLoading(false)
       })
       .catch((err) => {
-        if (!cancelled) {
-          setError(getApiErrorMessage(err, 'Could not load projects'))
+        if (cancelled) return
+        if (axios.isAxiosError(err) && err.response?.status === 401) {
+          return
         }
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false)
+        setError(getApiErrorMessage(err, 'Could not load projects'))
+        setLoading(false)
       })
 
     return () => {

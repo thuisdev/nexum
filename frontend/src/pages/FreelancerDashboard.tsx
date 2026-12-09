@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Briefcase, Mail, Send } from 'lucide-react'
 import { AppSection } from '@/components/layout/AppSection'
@@ -21,6 +21,11 @@ import { useAuth } from '@/hooks/useAuth'
 import type { Project } from '@/types/project'
 import type { FreelancerApplication } from '@/types/application'
 import { DeclineInviteDialog } from '@/components/features/dialogs/DeclineInviteDialog'
+import axios from 'axios'
+
+function isUnauthorized(reason: unknown) {
+  return axios.isAxiosError(reason) && reason.response?.status === 401
+}
 
 type FreelancerFilter = 'active' | 'applied' | 'invitations'
 
@@ -59,28 +64,6 @@ export default function FreelancerDashboard() {
     return { active, invitations, applied, completed }
   }, [projects, applications, user])
 
-  const refreshApplications = useCallback(async () => {
-    try {
-      const data = await listMyApplications()
-      setApplications(data)
-    } catch {
-      setApplications([])
-    }
-  }, [])
-
-  const refreshProjects = useCallback(async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      const data = await listProjects()
-      setProjects(data)
-    } catch (err) {
-      setError(getApiErrorMessage(err, 'Could not load projects'))
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
   useEffect(() => {
     let cancelled = false
 
@@ -88,11 +71,23 @@ export default function FreelancerDashboard() {
       .then(([projectsResult, applicationsResult]) => {
         if (cancelled) return
 
+        const sessionExpired =
+          (projectsResult.status === 'rejected' &&
+            isUnauthorized(projectsResult.reason)) ||
+          (applicationsResult.status === 'rejected' &&
+            isUnauthorized(applicationsResult.reason))
+
+        if (sessionExpired) {
+          return
+        }
+
         if (projectsResult.status === 'fulfilled') {
           setProjects(projectsResult.value)
           setError(null)
         } else {
-          setError(getApiErrorMessage(projectsResult.reason, 'Could not load projects'))
+          setError(
+            getApiErrorMessage(projectsResult.reason, 'Could not load projects'),
+          )
         }
 
         if (applicationsResult.status === 'fulfilled') {
@@ -100,9 +95,8 @@ export default function FreelancerDashboard() {
         } else {
           setApplications([])
         }
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false)
+
+        setLoading(false)
       })
 
     return () => {
@@ -150,6 +144,7 @@ export default function FreelancerDashboard() {
       await acceptInvite(projectId)
       navigate(ROUTES.project(projectId))
     } catch (err) {
+      if (isUnauthorized(err)) return
       setError(getApiErrorMessage(err, 'Could not accept invite'))
     } finally {
       setAcceptingId(null)
@@ -158,13 +153,15 @@ export default function FreelancerDashboard() {
 
   const handleDecline = async () => {
     if (!declineProjectId) return
+    const declinedId = declineProjectId
     setDeclineLoading(true)
     try {
-      await declineInvite(declineProjectId, declineReason)
+      await declineInvite(declinedId, declineReason)
       setDeclineProjectId(null)
       setDeclineReason('')
-      await refreshProjects()
+      setProjects((prev) => prev.filter((project) => project.id !== declinedId))
     } catch (err) {
+      if (isUnauthorized(err)) return
       setError(getApiErrorMessage(err, 'Could not decline invite'))
     } finally {
       setDeclineLoading(false)
@@ -176,8 +173,11 @@ export default function FreelancerDashboard() {
     setError(null)
     try {
       await withdrawApplication(projectId)
-      await refreshApplications()
+      setApplications((prev) =>
+        prev.filter((application) => application.project.id !== projectId),
+      )
     } catch (err) {
+      if (isUnauthorized(err)) return
       setError(getApiErrorMessage(err, 'Could not withdraw application'))
     } finally {
       setWithdrawingId(null)
