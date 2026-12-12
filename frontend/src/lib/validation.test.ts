@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   createProjectFormSchema,
+  milestoneAmountsMatchBudget,
   loginSchema,
   updateProfileSchema,
 } from './validation'
@@ -131,6 +132,11 @@ describe('createProjectFormSchema', () => {
     })
 
     expect(result.success).toBe(true)
+  })
+
+  it('does not treat a one-cent float gap as a match', () => {
+    expect(milestoneAmountsMatchBudget('0.03', ['0.02'])).toBe(false)
+    expect(milestoneAmountsMatchBudget('0.30', ['0.10', '0.20'])).toBe(true)
   })
 
   it('rejects currencies other than USDC', () => {

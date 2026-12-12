@@ -18,7 +18,11 @@ import { MAX_PROJECT_SKILLS } from '@/lib/projectSkills'
 import { getApiErrorMessage } from '@/lib/getApiErrorMessage'
 import { createProject, mapCreateProjectPayload } from '@/lib/projects.api'
 import {
+  amountToCents,
   createProjectFormSchema,
+  formatCents,
+  milestoneAmountsMatchBudget,
+  sumEnteredCents,
   type CreateProjectFormInput,
 } from '@/lib/validation'
 import { ROUTES } from '@/router/routes'
@@ -88,13 +92,8 @@ export default function CreateProjectPage() {
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  const totalAllocated = milestones.reduce(
-    (sum, m) => sum + (parseFloat(m.amount) || 0),
-    0,
-  )
-  const budgetNum = parseFloat(budget) || 0
-  const budgetMatch =
-    budgetNum > 0 && Math.abs(totalAllocated - budgetNum) < 0.01
+  const milestoneAmounts = milestones.map((milestone) => milestone.amount)
+  const budgetMatch = milestoneAmountsMatchBudget(budget, milestoneAmounts)
 
   const handleCreate = async () => {
     const formData: CreateProjectFormInput = {
@@ -231,7 +230,7 @@ export default function CreateProjectPage() {
             + Add milestone
           </Button>
           <p className="text-xs text-ink-500">
-            {totalAllocated.toLocaleString()} / {budgetNum.toLocaleString() || '0'}{' '}
+            {formatCents(sumEnteredCents(milestoneAmounts))} / {formatCents(amountToCents(budget) ?? 0)}{' '}
             {currency}
             {budgetMatch ? ' ✓' : ''}
           </p>

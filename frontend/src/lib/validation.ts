@@ -25,10 +25,41 @@ const positiveAmount = (label: string) =>
       'Must be a positive amount with up to 2 decimal places',
     )
 
-/** Whole cents. Avoids float sums treating 99.99 and 100.00 as equal. */
-function amountToCents(value: string) {
-  const [whole, frac = ''] = value.split('.')
-  return Number(whole) * 100 + Number((frac + '00').slice(0, 2))
+const CENT_AMOUNT = /^\d+(\.\d{1,2})?$/
+
+/** Whole cents, or null when the text is not a positive 2-decimal amount. */
+export function amountToCents(value: string): number | null {
+  const trimmed = value.trim()
+  if (!CENT_AMOUNT.test(trimmed)) return null
+  const [whole, frac = ''] = trimmed.split('.')
+  const cents = Number(whole) * 100 + Number((frac + '00').slice(0, 2))
+  return cents > 0 ? cents : null
+}
+
+export function formatCents(cents: number) {
+  return (cents / 100).toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })
+}
+
+/** Entered amounts only. Incomplete rows count as zero so the running total can update. */
+export function sumEnteredCents(amounts: string[]) {
+  return amounts.reduce((sum, amount) => sum + (amountToCents(amount) ?? 0), 0)
+}
+
+export function milestoneAmountsMatchBudget(budget: string, amounts: string[]) {
+  const budgetCents = amountToCents(budget)
+  if (budgetCents == null || amounts.length === 0) return false
+
+  let sum = 0
+  for (const amount of amounts) {
+    const cents = amountToCents(amount)
+    if (cents == null) return false
+    sum += cents
+  }
+
+  return sum === budgetCents
 }
 
 export const loginSchema = z.object({
@@ -147,13 +178,12 @@ export const createProjectFormSchema = z
       .min(1, 'At least one milestone is required'),
   })
   .superRefine((data, ctx) => {
-    const budgetCents = amountToCents(data.budget)
-    const sumCents = data.milestones.reduce(
-      (total, milestone) => total + amountToCents(milestone.amount),
-      0,
-    )
-
-    if (sumCents !== budgetCents) {
+    if (
+      !milestoneAmountsMatchBudget(
+        data.budget,
+        data.milestones.map((milestone) => milestone.amount),
+      )
+    ) {
       ctx.addIssue({
         code: 'custom',
         message: 'Milestone amounts must add up to the total budget',

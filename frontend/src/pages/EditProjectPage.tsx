@@ -20,7 +20,11 @@ import { getApiErrorMessage } from '@/lib/getApiErrorMessage'
 import { getProject, updateProject } from '@/lib/projects.api'
 import { canEditProject } from '@/lib/projectDisplay'
 import {
+  amountToCents,
   createProjectFormSchema,
+  formatCents,
+  milestoneAmountsMatchBudget,
+  sumEnteredCents,
   type CreateProjectFormInput,
 } from '@/lib/validation'
 import { ROUTES } from '@/router/routes'
@@ -181,13 +185,8 @@ function EditProjectContent() {
     )
   }
 
-  const totalAllocated = milestones.reduce(
-    (sum, m) => sum + (parseFloat(m.amount) || 0),
-    0,
-  )
-  const budgetNum = parseFloat(budget) || 0
-  const budgetMatch =
-    budgetNum > 0 && Math.abs(totalAllocated - budgetNum) < 0.01
+  const milestoneAmounts = milestones.map((milestone) => milestone.amount)
+  const budgetMatch = milestoneAmountsMatchBudget(budget, milestoneAmounts)
 
   const handleSave = async () => {
     const formData: CreateProjectFormInput = {
@@ -336,7 +335,7 @@ function EditProjectContent() {
                 + Add milestone
               </Button>
               <p className="text-xs text-ink-500">
-                {totalAllocated.toLocaleString()} / {budgetNum.toLocaleString() || '0'}{' '}
+                {formatCents(sumEnteredCents(milestoneAmounts))} / {formatCents(amountToCents(budget) ?? 0)}{' '}
                 {currency}
                 {budgetMatch ? ' ✓' : ''}
               </p>
