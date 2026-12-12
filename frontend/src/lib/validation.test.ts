@@ -88,6 +88,51 @@ describe('createProjectFormSchema', () => {
     expect(result.success).toBe(false)
   })
 
+  it('rejects a milestone total that is one cent off', () => {
+    const result = createProjectFormSchema.safeParse({
+      title: 'Test project',
+      description: 'Description',
+      budget: '100.00',
+      currency: 'USDC',
+      visibility: 'public',
+      skills: ['Frontend'],
+      milestones: [
+        {
+          title: 'Almost',
+          amount: '99.99',
+          deadline: '2026-12-01',
+        },
+      ],
+    })
+
+    expect(result.success).toBe(false)
+  })
+
+  it('accepts milestone cents that add up exactly', () => {
+    const result = createProjectFormSchema.safeParse({
+      title: 'Test project',
+      description: 'Description',
+      budget: '100.00',
+      currency: 'USDC',
+      visibility: 'public',
+      skills: ['Frontend'],
+      milestones: [
+        {
+          title: 'First',
+          amount: '33.33',
+          deadline: '2026-12-01',
+        },
+        {
+          title: 'Second',
+          amount: '66.67',
+          deadline: '2026-12-02',
+        },
+      ],
+    })
+
+    expect(result.success).toBe(true)
+  })
+
   it('rejects currencies other than USDC', () => {
     const result = createProjectFormSchema.safeParse({
       title: 'Test project',

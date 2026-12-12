@@ -25,6 +25,12 @@ const positiveAmount = (label: string) =>
       'Must be a positive amount with up to 2 decimal places',
     )
 
+/** Whole cents. Avoids float sums treating 99.99 and 100.00 as equal. */
+function amountToCents(value: string) {
+  const [whole, frac = ''] = value.split('.')
+  return Number(whole) * 100 + Number((frac + '00').slice(0, 2))
+}
+
 export const loginSchema = z.object({
   email: z
     .string()
@@ -141,13 +147,13 @@ export const createProjectFormSchema = z
       .min(1, 'At least one milestone is required'),
   })
   .superRefine((data, ctx) => {
-    const budget = Number(data.budget)
-    const sum = data.milestones.reduce(
-      (total, milestone) => total + Number(milestone.amount),
+    const budgetCents = amountToCents(data.budget)
+    const sumCents = data.milestones.reduce(
+      (total, milestone) => total + amountToCents(milestone.amount),
       0,
     )
 
-    if (Math.abs(sum - budget) > 0.01) {
+    if (sumCents !== budgetCents) {
       ctx.addIssue({
         code: 'custom',
         message: 'Milestone amounts must add up to the total budget',
