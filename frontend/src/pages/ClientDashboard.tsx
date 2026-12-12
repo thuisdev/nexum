@@ -84,7 +84,7 @@ export default function ClientDashboard() {
     const closed = projects.filter(
       (p) => p.status === 'COMPLETED' || p.status === 'CANCELLED',
     ).length
-    return { total: projects.length, drafts, active, closed }
+    return { total: drafts + active, drafts, active, closed }
   }, [projects])
 
   const filteredProjects = useMemo(() => {
