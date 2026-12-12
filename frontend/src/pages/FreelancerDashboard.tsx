@@ -94,6 +94,14 @@ export default function FreelancerDashboard() {
           setApplications(applicationsResult.value)
         } else {
           setApplications([])
+          if (projectsResult.status === 'fulfilled') {
+            setError(
+              getApiErrorMessage(
+                applicationsResult.reason,
+                'Could not load applications',
+              ),
+            )
+          }
         }
 
         setLoading(false)
