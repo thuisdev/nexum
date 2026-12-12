@@ -179,6 +179,7 @@ function ProjectDetailContent() {
   const [showCompletedMilestones, setShowCompletedMilestones] = useState(false)
   const [myReview, setMyReview] = useState<ProjectReview | null>(null)
   const [myApplication, setMyApplication] = useState<Application | null>(null)
+  const [applicationLookupFailed, setApplicationLookupFailed] = useState(false)
   const reloadGen = useRef(0)
 
   const refreshActivity = async (projectId: string) => {
@@ -210,6 +211,20 @@ function ProjectDetailContent() {
 
     setLoading(true)
     setError(null)
+    setApplicationLookupFailed(false)
+
+    const loadMyApplication = async () => {
+      try {
+        const app = await getMyApplication(id)
+        if (!isCurrent()) return
+        setMyApplication(app)
+        setApplicationLookupFailed(false)
+      } catch (err) {
+        if (!isCurrent()) return
+        if (isUnauthorized(err)) return
+        setApplicationLookupFailed(true)
+      }
+    }
 
     if (user) {
       try {
@@ -230,16 +245,10 @@ function ProjectDetailContent() {
         void markProjectNotificationsRead(id).catch(() => undefined)
 
         if (user.role === 'FREELANCER') {
-          try {
-            const app = await getMyApplication(id)
-            if (!isCurrent()) return
-            setMyApplication(app)
-          } catch {
-            if (!isCurrent()) return
-            setMyApplication(null)
-          }
+          await loadMyApplication()
         } else {
           setMyApplication(null)
+          setApplicationLookupFailed(false)
         }
 
         if (full.status === 'COMPLETED') {
@@ -278,16 +287,10 @@ function ProjectDetailContent() {
       setActivity([])
       setMyReview(null)
       if (user?.role === 'FREELANCER') {
-        try {
-          const app = await getMyApplication(id)
-          if (!isCurrent()) return
-          setMyApplication(app)
-        } catch {
-          if (!isCurrent()) return
-          setMyApplication(null)
-        }
+        await loadMyApplication()
       } else {
         setMyApplication(null)
+        setApplicationLookupFailed(false)
       }
       setMode('preview')
     } catch {
@@ -503,6 +506,7 @@ function ProjectDetailContent() {
       isOpenFundedJob &&
       !isInvitedFreelancer &&
       user.id !== (project?.clientId ?? preview?.client.id) &&
+      !applicationLookupFailed &&
       (!myApplication || myApplication.status === 'REJECTED'),
   )
 
@@ -968,6 +972,12 @@ function ProjectDetailContent() {
       <AppSection className={hasMobileActions ? '!pb-28 md:!pb-12' : '!py-8 md:!py-12'}>
         <div className="flex flex-col gap-10">
           {error && <InlineAlert variant="error">{error}</InlineAlert>}
+
+          {applicationLookupFailed && (
+            <InlineAlert variant="error">
+              Could not check your application. Refresh before applying again.
+            </InlineAlert>
+          )}
 
           {myApplication?.status === 'REJECTED' && (
             <InlineAlert variant="info">
