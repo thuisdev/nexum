@@ -178,6 +178,7 @@ function ProjectDetailContent() {
   const [reviewOpen, setReviewOpen] = useState(false)
   const [showCompletedMilestones, setShowCompletedMilestones] = useState(false)
   const [myReview, setMyReview] = useState<ProjectReview | null>(null)
+  const [reviewLookupFailed, setReviewLookupFailed] = useState(false)
   const [myApplication, setMyApplication] = useState<Application | null>(null)
   const [applicationLookupFailed, setApplicationLookupFailed] = useState(false)
   const reloadGen = useRef(0)
@@ -212,6 +213,7 @@ function ProjectDetailContent() {
     setLoading(true)
     setError(null)
     setApplicationLookupFailed(false)
+    setReviewLookupFailed(false)
 
     const loadMyApplication = async () => {
       try {
@@ -256,12 +258,15 @@ function ProjectDetailContent() {
             const review = await getMyProjectReview(id)
             if (!isCurrent()) return
             setMyReview(review)
-          } catch {
+            setReviewLookupFailed(false)
+          } catch (err) {
             if (!isCurrent()) return
-            setMyReview(null)
+            if (isUnauthorized(err)) return
+            setReviewLookupFailed(true)
           }
         } else {
           setMyReview(null)
+          setReviewLookupFailed(false)
         }
 
         setLoading(false)
@@ -286,6 +291,7 @@ function ProjectDetailContent() {
       setProject(null)
       setActivity([])
       setMyReview(null)
+      setReviewLookupFailed(false)
       if (user?.role === 'FREELANCER') {
         await loadMyApplication()
       } else {
@@ -385,6 +391,7 @@ function ProjectDetailContent() {
         ...(comment.trim() ? { comment: comment.trim() } : {}),
       })
       setMyReview(review)
+      setReviewLookupFailed(false)
       setReviewOpen(false)
       setError(null)
     } catch (err) {
@@ -533,6 +540,7 @@ function ProjectDetailContent() {
       project?.status === 'COMPLETED' &&
       user &&
       reviewSubject &&
+      !reviewLookupFailed &&
       !myReview,
   )
 
@@ -972,6 +980,12 @@ function ProjectDetailContent() {
       <AppSection className={hasMobileActions ? '!pb-28 md:!pb-12' : '!py-8 md:!py-12'}>
         <div className="flex flex-col gap-10">
           {error && <InlineAlert variant="error">{error}</InlineAlert>}
+
+          {reviewLookupFailed && (
+            <InlineAlert variant="error">
+              Could not check your review. Refresh before reviewing again.
+            </InlineAlert>
+          )}
 
           {applicationLookupFailed && (
             <InlineAlert variant="error">
