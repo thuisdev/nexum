@@ -17,7 +17,7 @@ export type NavbarProps = {
 
 export default function Navbar({ landing = false }: NavbarProps) {
   const { isLoggedIn, isLoading: authLoading, user, logout } = useAuth()
-  const { items: notificationItems, unreadCount, loading: notificationsLoading, refresh: refreshNotifications } =
+  const { items: notificationItems, unreadCount, loading: notificationsLoading, error: notificationsError, refresh: refreshNotifications } =
     useNotifications(isLoggedIn)
   const navigate = useNavigate()
   const location = useLocation()
@@ -127,6 +127,7 @@ export default function Navbar({ landing = false }: NavbarProps) {
                       <NotificationDropdown
                         items={isLoggedIn ? notificationItems : []}
                         loading={isLoggedIn && notificationsLoading}
+                        error={isLoggedIn ? notificationsError : null}
                         onClose={() => setNotificationsOpen(false)}
                       />
                     </div>
@@ -196,6 +197,7 @@ export default function Navbar({ landing = false }: NavbarProps) {
             mobile
             items={isLoggedIn ? notificationItems : []}
             loading={isLoggedIn && notificationsLoading}
+            error={isLoggedIn ? notificationsError : null}
             onClose={() => setNotificationsOpen(false)}
           />
         </div>

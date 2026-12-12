@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/lib/getApiErrorMessage'
 import {
   countUnreadNotifications,
   deleteNotification,
@@ -6,6 +7,7 @@ import {
 } from '@/lib/notifications.api'
 import { formatRelativeTime } from '@/lib/projectDisplay'
 import { ROUTES } from '@/router/routes'
+import axios from 'axios'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Notification } from '@/types/notification'
@@ -15,6 +17,7 @@ export function useNotifications(enabled = true) {
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [unreadCount, setUnreadCount] = useState(0)
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const fetchGen = useRef(0)
 
   if (!enabled && notifications.length > 0) {
@@ -26,6 +29,9 @@ export function useNotifications(enabled = true) {
   if (!enabled && loading) {
     setLoading(false)
   }
+  if (!enabled && error) {
+    setError(null)
+  }
 
   const load = useCallback(async (gen: number) => {
     try {
@@ -33,10 +39,11 @@ export function useNotifications(enabled = true) {
       if (gen !== fetchGen.current) return
       setNotifications(data)
       setUnreadCount(data.filter((item) => !item.readAt).length)
-    } catch {
+      setError(null)
+    } catch (err) {
       if (gen !== fetchGen.current) return
-      setNotifications([])
-      setUnreadCount(0)
+      if (axios.isAxiosError(err) && err.response?.status === 401) return
+      setError(getApiErrorMessage(err, 'Could not load notifications'))
     } finally {
       if (gen === fetchGen.current) setLoading(false)
     }
@@ -62,8 +69,7 @@ export function useNotifications(enabled = true) {
         setUnreadCount(count)
       })
       .catch(() => {
-        if (gen !== fetchGen.current) return
-        setUnreadCount(0)
+        // Keep the last unread count. A failed request is not "all caught up".
       })
 
     return () => {
@@ -122,5 +128,5 @@ export function useNotifications(enabled = true) {
     onDelete: () => void handleDelete(notification.id),
   }))
 
-  return { items, unreadCount, loading, refresh }
+  return { items, unreadCount, loading, error, refresh }
 }

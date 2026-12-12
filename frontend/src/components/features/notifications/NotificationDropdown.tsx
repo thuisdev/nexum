@@ -17,6 +17,7 @@ export type NotificationDropdownProps = {
   className?: string
   items?: NotificationDropdownItem[]
   loading?: boolean
+  error?: string | null
 }
 
 export function NotificationDropdown({
@@ -25,6 +26,7 @@ export function NotificationDropdown({
   className,
   items = [],
   loading = false,
+  error = null,
 }: NotificationDropdownProps) {
   const hasItems = items.length > 0
 
@@ -62,6 +64,12 @@ export function NotificationDropdown({
               onDelete={item.onDelete}
             />
           ))
+        ) : error ? (
+          <EmptyState
+            title="Could not load notifications"
+            description={error}
+            className="py-8"
+          />
         ) : (
           <EmptyState
             title="No notifications"
