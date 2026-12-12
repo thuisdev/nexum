@@ -199,10 +199,16 @@ export default function ClientDashboard() {
       ) : projects.length > 0 && filteredProjects.length === 0 ? (
         <div className="px-4 md:px-0">
           <EmptyState
-            title="No projects in this view"
-            description="Try another filter or create a new project."
+            title={filter === 'all' ? 'No open projects' : 'No projects in this view'}
+            description={
+              filter === 'all'
+                ? 'Completed and cancelled projects are under Show closed.'
+                : 'Try another filter or create a new project.'
+            }
             action={
-              <EmptyStateButton label="Show all" onClick={() => setFilter('all')} />
+              filter === 'all' ? undefined : (
+                <EmptyStateButton label="Show all" onClick={() => setFilter('all')} />
+              )
             }
           />
         </div>
