@@ -56,7 +56,7 @@ export default function JobBoardPage() {
         if (!cancelled) setStatLine(platformStatLine(stats))
       })
       .catch(() => {
-        if (!cancelled) setStatLine(undefined)
+        if (!cancelled) setStatLine('Platform stats are unavailable')
       })
 
     return () => {
