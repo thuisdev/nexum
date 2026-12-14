@@ -153,6 +153,7 @@ function ProjectDetailContent() {
   const [project, setProject] = useState<Project | null>(null)
   const [preview, setPreview] = useState<ProjectPreview | null>(null)
   const [activity, setActivity] = useState<ProjectActivity[]>([])
+  const [activityError, setActivityError] = useState<string | null>(null)
   const [mode, setMode] = useState<'full' | 'preview' | 'error'>('full')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -186,8 +187,10 @@ function ProjectDetailContent() {
   const refreshActivity = async (projectId: string) => {
     try {
       setActivity(await getProjectActivity(projectId))
-    } catch {
-      setActivity([])
+      setActivityError(null)
+    } catch (err) {
+      if (isUnauthorized(err)) return
+      setActivityError(getApiErrorMessage(err, 'Could not load activity'))
     }
   }
 
@@ -214,6 +217,7 @@ function ProjectDetailContent() {
     setError(null)
     setApplicationLookupFailed(false)
     setReviewLookupFailed(false)
+    setActivityError(null)
 
     const loadMyApplication = async () => {
       try {
@@ -239,9 +243,11 @@ function ProjectDetailContent() {
           const logs = await getProjectActivity(id)
           if (!isCurrent()) return
           setActivity(logs)
-        } catch {
+          setActivityError(null)
+        } catch (err) {
           if (!isCurrent()) return
-          setActivity([])
+          if (isUnauthorized(err)) return
+          setActivityError(getApiErrorMessage(err, 'Could not load activity'))
         }
 
         void markProjectNotificationsRead(id).catch(() => undefined)
@@ -290,6 +296,7 @@ function ProjectDetailContent() {
       setPreview(data)
       setProject(null)
       setActivity([])
+      setActivityError(null)
       setMyReview(null)
       setReviewLookupFailed(false)
       if (user?.role === 'FREELANCER') {
@@ -1086,7 +1093,7 @@ function ProjectDetailContent() {
                 </p>
               </div>
               <div className="rounded-xl border border-ink-200 bg-white p-5 shadow-sm">
-                <ActivityTimeline items={activity} />
+                <ActivityTimeline items={activity} error={activityError} />
               </div>
             </section>
           )}

@@ -29,9 +29,20 @@ const actionLabels: Record<string, string> = {
 export type ActivityTimelineProps = {
   items: ProjectActivity[]
   className?: string
+  error?: string | null
 }
 
-export function ActivityTimeline({ items, className }: ActivityTimelineProps) {
+export function ActivityTimeline({ items, className, error }: ActivityTimelineProps) {
+  if (items.length === 0 && error) {
+    return (
+      <EmptyPanel
+        icon={History}
+        title="Could not load activity"
+        message={error}
+      />
+    )
+  }
+
   if (items.length === 0) {
     return (
       <EmptyPanel
