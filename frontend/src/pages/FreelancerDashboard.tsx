@@ -34,6 +34,8 @@ export default function FreelancerDashboard() {
   const { user } = useAuth()
   const [projects, setProjects] = useState<Project[]>([])
   const [applications, setApplications] = useState<FreelancerApplication[]>([])
+  const [projectsLoaded, setProjectsLoaded] = useState(false)
+  const [applicationsLoaded, setApplicationsLoaded] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [acceptingId, setAcceptingId] = useState<string | null>(null)
@@ -83,6 +85,7 @@ export default function FreelancerDashboard() {
 
         if (projectsResult.status === 'fulfilled') {
           setProjects(projectsResult.value)
+          setProjectsLoaded(true)
           setError(null)
         } else {
           setError(
@@ -92,6 +95,7 @@ export default function FreelancerDashboard() {
 
         if (applicationsResult.status === 'fulfilled') {
           setApplications(applicationsResult.value)
+          setApplicationsLoaded(true)
         } else {
           setApplications([])
           if (projectsResult.status === 'fulfilled') {
@@ -203,27 +207,27 @@ export default function FreelancerDashboard() {
             {
               id: 'active',
               label: 'Active projects',
-              value: counts.active,
+              value: projectsLoaded ? counts.active : '—',
               icon: Briefcase,
-              highlight: counts.active > 0,
+              highlight: projectsLoaded && counts.active > 0,
               active: filter === 'active',
               onClick: () => setFilter('active'),
             },
             {
               id: 'invitations',
               label: 'Pending invites',
-              value: counts.invitations,
+              value: projectsLoaded ? counts.invitations : '—',
               icon: Mail,
-              highlight: counts.invitations > 0,
+              highlight: projectsLoaded && counts.invitations > 0,
               active: filter === 'invitations',
               onClick: () => setFilter('invitations'),
             },
             {
               id: 'applied',
               label: 'Applications sent',
-              value: counts.applied,
+              value: applicationsLoaded ? counts.applied : '—',
               icon: Send,
-              highlight: counts.applied > 0,
+              highlight: applicationsLoaded && counts.applied > 0,
               active: filter === 'applied',
               onClick: () => setFilter('applied'),
             },
@@ -282,20 +286,25 @@ export default function FreelancerDashboard() {
             )
           })}
         </div>
-      ) : (
+      ) : filter === 'applied' ? (
+        applicationsLoaded ? (
+          <EmptyState
+            title="No applications yet"
+            description="Apply to open jobs on the board — your pending applications will show up here."
+            action={
+              <EmptyStateButton
+                label="Browse jobs"
+                onClick={() => navigate(ROUTES.jobs)}
+              />
+            }
+          />
+        ) : null
+      ) : projectsLoaded ? (
         <EmptyState
           title={
-            filter === 'applied'
-              ? 'No applications yet'
-              : filter === 'invitations'
-                ? 'No pending invitations'
-                : 'No active projects'
+            filter === 'invitations' ? 'No pending invitations' : 'No active projects'
           }
-          description={
-            filter === 'applied'
-              ? 'Apply to open jobs on the board — your pending applications will show up here.'
-              : 'Browse open work on the job board or accept a client invite.'
-          }
+          description="Browse open work on the job board or accept a client invite."
           action={
             <EmptyStateButton
               label="Browse jobs"
@@ -303,7 +312,7 @@ export default function FreelancerDashboard() {
             />
           }
         />
-      )}
+      ) : null}
 
       {!loading && filter === 'active' && completedProjectCount > 0 && (
         <div className="mt-6 flex flex-col gap-4">
