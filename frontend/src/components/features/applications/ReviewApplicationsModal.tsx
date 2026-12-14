@@ -63,6 +63,7 @@ export function ReviewApplicationsModal({
           return
         }
         setError(getApiErrorMessage(err, 'Could not load applications'))
+        setApplications([])
         setLoading(false)
       })
 
@@ -73,6 +74,7 @@ export function ReviewApplicationsModal({
 
   const visibleApplications = open ? applications : []
   const pendingCount = visibleApplications.length
+  const loadFailed = Boolean(error) && pendingCount === 0
 
   const handleAccept = async (applicationId: string) => {
     setPendingAction({ id: applicationId, type: 'accept' })
@@ -122,7 +124,9 @@ export function ReviewApplicationsModal({
             <Users className="size-3.5" aria-hidden />
             {loading
               ? 'Loading…'
-              : `${pendingCount} pending`}
+              : loadFailed
+                ? 'Unavailable'
+                : `${pendingCount} pending`}
           </span>
         </div>
 
@@ -134,7 +138,7 @@ export function ReviewApplicationsModal({
               <ApplicationCardSkeleton />
               <ApplicationCardSkeleton />
             </>
-          ) : visibleApplications.length > 0 ? (
+          ) : loadFailed ? null : visibleApplications.length > 0 ? (
             visibleApplications.map((application) => (
               <ApplicationCard
                 key={application.id}
