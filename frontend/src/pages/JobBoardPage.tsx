@@ -94,7 +94,7 @@ export default function JobBoardPage() {
 
       {loading ? (
         <DashboardGridSkeleton count={6} />
-      ) : filtered.length > 0 ? (
+      ) : error ? null : filtered.length > 0 ? (
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((job) => (
             <ProjectCard
