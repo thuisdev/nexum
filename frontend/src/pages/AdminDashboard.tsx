@@ -64,7 +64,7 @@ export default function AdminDashboard() {
           {
             id: 'disputes',
             label: 'Open disputes',
-            value: loading ? '—' : String(disputes.length),
+            value: loading || error ? '—' : String(disputes.length),
             icon: Shield,
           },
         ]}
@@ -74,7 +74,7 @@ export default function AdminDashboard() {
 
       {loading ? (
         <DashboardGridSkeleton count={2} />
-      ) : disputes.length > 0 ? (
+      ) : error ? null : disputes.length > 0 ? (
         <div className="flex flex-col gap-4">
           {disputes.map((dispute) => (
             <div
