@@ -88,9 +88,11 @@ function UserProfileContent() {
 
   const [profile, setProfile] = useState<PublicUserProfile | null>(null)
   const [reviews, setReviews] = useState<PublicReview[]>([])
+  const [reviewsError, setReviewsError] = useState<string | null>(null)
   const [completedProjects, setCompletedProjects] = useState<
     PublicCompletedProject[]
   >([])
+  const [completedError, setCompletedError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -99,22 +101,43 @@ function UserProfileContent() {
 
     let cancelled = false
 
-    Promise.all([
+    Promise.allSettled([
       getPublicProfile(id),
       getUserReviews(id),
       getUserCompletedProjects(id),
     ])
-      .then(([profileData, reviewData, completedData]) => {
-        if (!cancelled) {
-          setProfile(profileData)
-          setReviews(reviewData)
-          setCompletedProjects(completedData)
-          setError(null)
+      .then(([profileResult, reviewResult, completedResult]) => {
+        if (cancelled) return
+
+        if (profileResult.status === 'rejected') {
+          setError(getApiErrorMessage(profileResult.reason, 'Profile not found'))
+          return
         }
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setError(getApiErrorMessage(err, 'Profile not found'))
+
+        setProfile(profileResult.value)
+        setError(null)
+
+        if (reviewResult.status === 'fulfilled') {
+          setReviews(reviewResult.value)
+          setReviewsError(null)
+        } else {
+          setReviews([])
+          setReviewsError(
+            getApiErrorMessage(reviewResult.reason, 'Could not load reviews'),
+          )
+        }
+
+        if (completedResult.status === 'fulfilled') {
+          setCompletedProjects(completedResult.value)
+          setCompletedError(null)
+        } else {
+          setCompletedProjects([])
+          setCompletedError(
+            getApiErrorMessage(
+              completedResult.reason,
+              'Could not load completed projects',
+            ),
+          )
         }
       })
       .finally(() => {
@@ -206,7 +229,13 @@ function UserProfileContent() {
 
         <section className="flex flex-col gap-3 text-left">
           <SectionLabel>{workSectionLabel}</SectionLabel>
-          {completedProjects.length > 0 ? (
+          {completedError ? (
+            <EmptyPanel
+              icon={Briefcase}
+              title="Could not load projects"
+              message={completedError}
+            />
+          ) : completedProjects.length > 0 ? (
             <div className="grid gap-4 sm:grid-cols-2">
               {completedProjects.map((project) => (
                 <CompletedProjectCard
@@ -231,7 +260,13 @@ function UserProfileContent() {
 
         <section className="flex flex-col gap-3 text-left">
           <SectionLabel>Reviews</SectionLabel>
-          {reviews.length > 0 ? (
+          {reviewsError ? (
+            <EmptyPanel
+              icon={Star}
+              title="Could not load reviews"
+              message={reviewsError}
+            />
+          ) : reviews.length > 0 ? (
             <div className="flex flex-col gap-3">
               {reviews.map((review) => (
                 <ProfileReviewCard
