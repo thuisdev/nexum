@@ -192,7 +192,7 @@ export default function ClientDashboard() {
         <div className="px-4 md:px-0">
           <DashboardGridSkeleton count={3} />
         </div>
-      ) : filteredProjects.length > 0 ? (
+      ) : error && projects.length === 0 ? null : filteredProjects.length > 0 ? (
         <div className="grid gap-3 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3">
           {filteredProjects.map((project) => renderClientProjectCard(project))}
         </div>
