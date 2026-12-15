@@ -29,3 +29,18 @@ export const markProjectNotificationsRead = async (projectId: string) => {
   })
   return res.data
 }
+
+export const NOTIFICATIONS_CHANGED_EVENT = 'nexum:notifications-changed'
+
+export function notifyNotificationsChanged() {
+  window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED_EVENT))
+}
+
+/** Mark a project's notifications read, then let the bell reload its count. */
+export function syncProjectNotificationsRead(projectId: string) {
+  return markProjectNotificationsRead(projectId)
+    .then((result) => {
+      if (result.updated > 0) notifyNotificationsChanged()
+    })
+    .catch(() => undefined)
+}

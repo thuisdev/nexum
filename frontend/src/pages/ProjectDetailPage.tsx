@@ -58,7 +58,7 @@ import {
   getMyApplication,
   withdrawApplication,
 } from '@/lib/applications.api'
-import { markProjectNotificationsRead } from '@/lib/notifications.api'
+import { syncProjectNotificationsRead } from '@/lib/notifications.api'
 import {
   canApproveMilestone,
   canCancelProject,
@@ -250,7 +250,7 @@ function ProjectDetailContent() {
           setActivityError(getApiErrorMessage(err, 'Could not load activity'))
         }
 
-        void markProjectNotificationsRead(id).catch(() => undefined)
+        void syncProjectNotificationsRead(id)
 
         if (user.role === 'FREELANCER') {
           await loadMyApplication()
@@ -348,7 +348,7 @@ function ProjectDetailContent() {
     setActionLoading(true)
     try {
       await acceptInvite(id)
-      void markProjectNotificationsRead(id).catch(() => undefined)
+      void syncProjectNotificationsRead(id)
       await refreshProjectAfterMutate()
     } catch (err) {
       if (isUnauthorized(err)) return

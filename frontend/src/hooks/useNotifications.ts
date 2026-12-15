@@ -4,6 +4,7 @@ import {
   deleteNotification,
   listNotifications,
   markNotificationRead,
+  NOTIFICATIONS_CHANGED_EVENT,
 } from '@/lib/notifications.api'
 import { formatRelativeTime } from '@/lib/projectDisplay'
 import { ROUTES } from '@/router/routes'
@@ -36,6 +37,7 @@ export function useNotifications(enabled = true) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const fetchGen = useRef(0)
+  const countGen = useRef(0)
 
   if (!enabled && notifications.length > 0) {
     setNotifications([])
@@ -50,12 +52,29 @@ export function useNotifications(enabled = true) {
     setError(null)
   }
 
+  const refreshUnreadCount = useCallback(() => {
+    const gen = ++countGen.current
+    void countUnreadNotifications()
+      .then((count) => {
+        if (gen !== countGen.current) return
+        setUnreadCount(count)
+      })
+      .catch(() => {
+        // Keep the last unread count. A failed request is not "all caught up".
+      })
+  }, [])
+
   const load = useCallback(async (gen: number) => {
+    const countSnapshot = countGen.current
     try {
       const data = await listNotifications()
       if (gen !== fetchGen.current) return
       setNotifications(data)
-      setUnreadCount((current) => unreadCountAfterList(current, data))
+      setUnreadCount((current) =>
+        countSnapshot === countGen.current
+          ? unreadCountAfterList(current, data)
+          : current,
+      )
       setError(null)
     } catch (err) {
       if (gen !== fetchGen.current) return
@@ -79,20 +98,17 @@ export function useNotifications(enabled = true) {
       return
     }
 
-    const gen = ++fetchGen.current
-    void countUnreadNotifications()
-      .then((count) => {
-        if (gen !== fetchGen.current) return
-        setUnreadCount(count)
-      })
-      .catch(() => {
-        // Keep the last unread count. A failed request is not "all caught up".
-      })
+    refreshUnreadCount()
+
+    const onChanged = () => refreshUnreadCount()
+    window.addEventListener(NOTIFICATIONS_CHANGED_EVENT, onChanged)
 
     return () => {
       fetchGen.current += 1
+      countGen.current += 1
+      window.removeEventListener(NOTIFICATIONS_CHANGED_EVENT, onChanged)
     }
-  }, [enabled])
+  }, [enabled, refreshUnreadCount])
 
   const visibleNotifications = enabled ? notifications : []
 
