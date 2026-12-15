@@ -31,8 +31,11 @@ export function prefetchPlatformStats() {
 
 export function formatUsdcStat(amount: string) {
   const value = Number(amount)
-  if (!Number.isFinite(value)) return '0'
-  return value.toLocaleString(undefined, { maximumFractionDigits: 0 })
+  if (!Number.isFinite(value) || value < 0) return '—'
+
+  const whole = Math.round(value)
+  if (value > 0 && whole === 0) return '<1'
+  return whole.toLocaleString()
 }
 
 export function platformStatLine(stats: PlatformStats) {
