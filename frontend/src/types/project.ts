@@ -128,6 +128,7 @@ export interface ProjectPreview {
     description: string
     amount: string
     deadline: string
+    status: string
   }>
 }
 

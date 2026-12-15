@@ -4,6 +4,7 @@ import { Prisma } from '../generated/prisma/client.js';
 import type { Role } from '../generated/prisma/enums.js';
 import { DisputeStatus } from '../generated/prisma/enums.js';
 import { prisma } from '../lib/prisma.js';
+import { isEscrowBackedPublicJob, isPubliclyPreviewable } from '../lib/publicProject.js';
 import type {
   AppendMilestonesInput,
   CreateProjectInput,
@@ -80,18 +81,6 @@ const canAccessProject = (
   project.freelancerId === userId ||
   project.invitedFreelancerId === userId ||
   (userRole === 'ARBITER' && project.arbiterId === userId);
-
-/** Public job board listing: funded escrow, no freelancer yet. */
-export const isEscrowBackedPublicJob = (project: {
-  isPublic: boolean;
-  freelancerId: string | null;
-  status: string;
-  escrowStatus?: string;
-}) =>
-  project.isPublic &&
-  !project.freelancerId &&
-  project.status === 'FUNDED' &&
-  project.escrowStatus === 'FUNDED';
 
 const clientPublicSelect = {
   id: true,
@@ -1216,6 +1205,7 @@ const serializePreview = (project: ProjectWithClient) => ({
       description: milestone.description,
       amount: milestone.amount.toString(),
       deadline: milestone.deadline.toISOString(),
+      status: milestone.status,
     })),
 });
 
@@ -1261,7 +1251,7 @@ export const getProjectPreview = async (projectId: string) => {
     },
   });
 
-  if (!project || !isEscrowBackedPublicJob(project)) {
+  if (!project || !isPubliclyPreviewable(project)) {
     return null;
   }
 

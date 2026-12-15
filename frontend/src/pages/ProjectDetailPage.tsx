@@ -578,7 +578,7 @@ function ProjectDetailContent() {
             description: milestone.description,
             amount: milestone.amount,
             deadline: milestone.deadline,
-            status: 'PENDING',
+            status: milestone.status,
             latestSubmission: null,
           })),
     [mode, project?.milestones, preview?.milestones],
