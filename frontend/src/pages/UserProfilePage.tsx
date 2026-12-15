@@ -8,6 +8,7 @@ import { EmptyPanel } from '@/components/ui/EmptyPanel'
 import { ProfilePageSkeleton } from '@/components/ui/Skeleton'
 import { SectionLabel, Tag } from '@/components/ui/Tag'
 import { displayName, formatRelativeTime } from '@/lib/projectDisplay'
+import { formatStoredAmount } from '@/lib/validation'
 import { getApiErrorMessage } from '@/lib/getApiErrorMessage'
 import {
   getPublicProfile,
@@ -69,7 +70,7 @@ function CompletedProjectCard({
         </div>
       )}
       <p className="font-mono text-sm font-medium text-ink-700">
-        {Number(project.totalBudget).toLocaleString()} {project.currency}
+        {formatStoredAmount(project.totalBudget)} {project.currency}
       </p>
     </button>
   )

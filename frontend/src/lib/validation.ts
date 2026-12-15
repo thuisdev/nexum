@@ -43,6 +43,13 @@ export function formatCents(cents: number) {
   })
 }
 
+/** Two decimal places for a stored money string. Unknown text is left unchanged. */
+export function formatStoredAmount(value: string) {
+  const cents = amountToCents(value)
+  if (cents === null) return value
+  return formatCents(cents)
+}
+
 /** Entered amounts only. Incomplete rows count as zero so the running total can update. */
 export function sumEnteredCents(amounts: string[]) {
   return amounts.reduce((sum, amount) => sum + (amountToCents(amount) ?? 0), 0)

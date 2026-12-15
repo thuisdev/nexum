@@ -2,10 +2,23 @@ import { describe, expect, it } from 'vitest'
 
 import {
   createProjectFormSchema,
+  formatCents,
+  formatStoredAmount,
   milestoneAmountsMatchBudget,
   loginSchema,
   updateProfileSchema,
 } from './validation'
+
+describe('formatStoredAmount', () => {
+  it('keeps both decimal places', () => {
+    expect(formatStoredAmount('1000.10')).toBe(formatCents(100010))
+    expect(formatStoredAmount('0.40')).toBe(formatCents(40))
+  })
+
+  it('does not turn an unreadable amount into zero', () => {
+    expect(formatStoredAmount('n/a')).toBe('n/a')
+  })
+})
 
 describe('loginSchema', () => {
   it('requires a valid email', () => {
