@@ -4,6 +4,7 @@ export const listNotifications = async (userId: string) => {
   const notifications = await prisma.notification.findMany({
     where: { userId },
     orderBy: { createdAt: 'desc' },
+    // Keep in step with NOTIFICATION_PAGE_SIZE in the web app.
     take: 50,
   });
 

@@ -12,6 +12,23 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Notification } from '@/types/notification'
 
+/** Matches the API page size. A full page can hide older unread items. */
+export const NOTIFICATION_PAGE_SIZE = 50
+
+export function unreadCountAfterList(
+  current: number,
+  notifications: { readAt: string | null }[],
+  pageSize = NOTIFICATION_PAGE_SIZE,
+) {
+  const unreadInList = notifications.reduce(
+    (count, item) => count + (item.readAt ? 0 : 1),
+    0,
+  )
+
+  if (notifications.length < pageSize) return unreadInList
+  return Math.max(current, unreadInList)
+}
+
 export function useNotifications(enabled = true) {
   const navigate = useNavigate()
   const [notifications, setNotifications] = useState<Notification[]>([])
@@ -38,7 +55,7 @@ export function useNotifications(enabled = true) {
       const data = await listNotifications()
       if (gen !== fetchGen.current) return
       setNotifications(data)
-      setUnreadCount(data.filter((item) => !item.readAt).length)
+      setUnreadCount((current) => unreadCountAfterList(current, data))
       setError(null)
     } catch (err) {
       if (gen !== fetchGen.current) return
