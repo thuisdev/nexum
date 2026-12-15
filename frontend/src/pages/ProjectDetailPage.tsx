@@ -995,13 +995,13 @@ function ProjectDetailContent() {
             </InlineAlert>
           )}
 
-          {applicationLookupFailed && (
+          {applicationLookupFailed && isOpenFundedJob && (
             <InlineAlert variant="error">
               Could not check your application. Refresh before applying again.
             </InlineAlert>
           )}
 
-          {myApplication?.status === 'REJECTED' && (
+          {canApply && myApplication?.status === 'REJECTED' && (
             <InlineAlert variant="info">
               Your previous application was not selected. You can apply again with a
               new pitch.
