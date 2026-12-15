@@ -256,6 +256,12 @@ function UserProfileContent() {
               }
             />
           )}
+          {completedProjects.length > 0 &&
+            completedProjectCount > completedProjects.length && (
+              <p className="text-sm text-ink-500">
+                Showing the latest {completedProjects.length} of {completedProjectCount}.
+              </p>
+            )}
         </section>
 
         <section className="flex flex-col gap-3 text-left">
@@ -292,6 +298,11 @@ function UserProfileContent() {
               title="No reviews yet"
               message="Great work earns great feedback — reviews appear after completed projects."
             />
+          )}
+          {reviews.length > 0 && reviewCount > reviews.length && (
+            <p className="text-sm text-ink-500">
+              Showing the latest {reviews.length} of {reviewCount}.
+            </p>
           )}
         </section>
       </div>
