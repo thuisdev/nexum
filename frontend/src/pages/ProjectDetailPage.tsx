@@ -587,7 +587,8 @@ function ProjectDetailContent() {
   const milestoneStats = useMemo(() => {
     const total = milestones.length
     const paid = milestones.filter((m) => m.status === 'PAID').length
-    return { total, paid }
+    const refunded = milestones.filter((m) => m.status === 'REFUNDED').length
+    return { total, paid, refunded }
   }, [milestones])
 
   const completedMilestoneCount = useMemo(
@@ -1024,6 +1025,7 @@ function ProjectDetailContent() {
             }
             milestoneCount={milestoneStats.total}
             milestonesPaid={milestoneStats.paid}
+            milestonesRefunded={milestoneStats.refunded}
             milestonesTotal={milestoneStats.total}
             description={description}
             budget={budget}
@@ -1048,7 +1050,7 @@ function ProjectDetailContent() {
               <EmptyPanel
                 icon={ListChecks}
                 title="All milestones completed"
-                message="Use “Show completed” below to view paid milestones."
+                message="Use “Show completed” below to review them."
               />
             ) : (
               <EmptyPanel

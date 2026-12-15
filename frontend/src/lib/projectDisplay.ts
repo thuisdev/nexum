@@ -144,6 +144,25 @@ export function projectEscrowFunded(
   )
 }
 
+export function milestoneProgressLabel(
+  paid: number,
+  refunded: number,
+  total: number,
+) {
+  if (refunded <= 0) return `${paid} of ${total} milestones paid`
+  if (paid <= 0) return `${refunded} of ${total} milestones refunded`
+  return `${paid} paid, ${refunded} refunded`
+}
+
+export function milestoneProgressPercent(
+  paid: number,
+  refunded: number,
+  total: number,
+) {
+  if (total <= 0) return 0
+  return Math.round(((paid + refunded) / total) * 100)
+}
+
 export function mapMilestoneStatus(status: string): StatusBadgeStatus {
   switch (status) {
     case 'PENDING':

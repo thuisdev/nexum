@@ -8,6 +8,8 @@ import {
   displayName,
   formatDeadline,
   mapMilestoneStatus,
+  milestoneProgressLabel,
+  milestoneProgressPercent,
   mapProjectStatus,
   projectDraftMeta,
   projectEscrowFunded,
@@ -30,6 +32,23 @@ describe('mapProjectStatus', () => {
   it('maps known statuses', () => {
     expect(mapProjectStatus('IN_PROGRESS')).toBe('IN_PROGRESS')
     expect(mapProjectStatus('COMPLETED')).toBe('COMPLETED')
+  })
+})
+
+describe('milestone progress', () => {
+  it('keeps an unpaid project at zero', () => {
+    expect(milestoneProgressLabel(0, 0, 3)).toBe('0 of 3 milestones paid')
+    expect(milestoneProgressPercent(0, 0, 3)).toBe(0)
+  })
+
+  it('does not show a fully refunded project as unpaid', () => {
+    expect(milestoneProgressLabel(0, 3, 3)).toBe('3 of 3 milestones refunded')
+    expect(milestoneProgressPercent(0, 3, 3)).toBe(100)
+  })
+
+  it('counts a mix of payouts and refunds as settled', () => {
+    expect(milestoneProgressLabel(1, 1, 3)).toBe('1 paid, 1 refunded')
+    expect(milestoneProgressPercent(1, 1, 3)).toBe(67)
   })
 })
 

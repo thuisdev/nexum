@@ -6,6 +6,7 @@ import { ProgressBar } from '@/components/ui/ProgressBar'
 import { StatusBadge, type StatusBadgeStatus } from '@/components/ui/StatusBadge'
 import { Tag } from '@/components/ui/Tag'
 import { VerifiedIcon } from '@/components/ui/VerifiedIcon'
+import { milestoneProgressLabel, milestoneProgressPercent } from '@/lib/projectDisplay'
 import { ROUTES } from '@/router/routes'
 import { cn } from '@/lib/utils'
 
@@ -25,6 +26,7 @@ export type ProjectDetailHeroProps = {
   escrowFunded?: boolean
   milestoneCount?: number
   milestonesPaid?: number
+  milestonesRefunded?: number
   milestonesTotal?: number
   description?: string
   budget: string
@@ -62,6 +64,7 @@ export function ProjectDetailHero({
   escrowFunded,
   milestoneCount,
   milestonesPaid,
+  milestonesRefunded = 0,
   milestonesTotal,
   description,
   budget,
@@ -141,10 +144,18 @@ export function ProjectDetailHero({
 
           {showProgress && (
             <ProgressBar
-              milestonesDone={milestonesPaid}
+              milestonesDone={(milestonesPaid ?? 0) + milestonesRefunded}
               milestonesTotal={milestonesTotal}
-              amountText={`${milestonesPaid} of ${milestonesTotal} milestones paid`}
-              value={Math.round((milestonesPaid / milestonesTotal) * 100)}
+              amountText={milestoneProgressLabel(
+                milestonesPaid ?? 0,
+                milestonesRefunded,
+                milestonesTotal,
+              )}
+              value={milestoneProgressPercent(
+                milestonesPaid ?? 0,
+                milestonesRefunded,
+                milestonesTotal,
+              )}
               max={100}
             />
           )}
