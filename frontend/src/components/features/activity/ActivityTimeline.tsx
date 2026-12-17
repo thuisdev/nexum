@@ -8,6 +8,8 @@ const actionLabels: Record<string, string> = {
   PROJECT_CREATED: 'created the project',
   PROJECT_UPDATED: 'updated the project',
   FREELANCER_INVITED: 'invited a freelancer',
+  FREELANCER_INVITE_CANCELLED: 'cancelled an invite',
+  FREELANCER_DECLINED: 'declined an invite',
   FREELANCER_ACCEPTED: 'accepted the invite',
   APPLICATION_SUBMITTED: 'applied to the project',
   APPLICATION_ACCEPTED: 'accepted an application',
@@ -24,6 +26,31 @@ const actionLabels: Record<string, string> = {
   DISPUTE_IN_REVIEW: 'started reviewing a dispute',
   DISPUTE_RESOLVED: 'resolved a dispute',
   PROJECT_COMPLETED: 'completed the project',
+}
+
+const approvedActions = new Set([
+  'PROJECT_FUNDED',
+  'FREELANCER_ACCEPTED',
+  'APPLICATION_ACCEPTED',
+  'MILESTONE_APPROVED',
+  'MILESTONE_PAID',
+  'PROJECT_COMPLETED',
+])
+
+const submittedActions = new Set([
+  'FREELANCER_INVITED',
+  'APPLICATION_SUBMITTED',
+  'MILESTONE_SUBMITTED',
+])
+
+export function activityLabel(action: string) {
+  return actionLabels[action] ?? action.toLowerCase().replace(/_/g, ' ')
+}
+
+export function activityTone(action: string): 'approved' | 'submitted' | 'default' {
+  if (approvedActions.has(action)) return 'approved'
+  if (submittedActions.has(action)) return 'submitted'
+  return 'default'
 }
 
 export type ActivityTimelineProps = {
@@ -59,15 +86,9 @@ export function ActivityTimeline({ items, className, error }: ActivityTimelinePr
         <ActivityTimelineItem
           key={item.id}
           actor={displayName(item.actor)}
-          action={actionLabels[item.action] ?? item.action.toLowerCase().replace(/_/g, ' ')}
+          action={activityLabel(item.action)}
           time={formatRelativeTime(item.createdAt)}
-          type={
-            item.action.includes('FUNDED') || item.action.includes('ACCEPTED')
-              ? 'approved'
-              : item.action.includes('INVITED') || item.action.includes('SUBMITTED')
-                ? 'submitted'
-                : 'default'
-          }
+          type={activityTone(item.action)}
           isLast={index === items.length - 1}
         />
       ))}
