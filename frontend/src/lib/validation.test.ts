@@ -6,8 +6,22 @@ import {
   formatStoredAmount,
   milestoneAmountsMatchBudget,
   loginSchema,
+  splitStoredAmount,
   updateProfileSchema,
 } from './validation'
+
+describe('splitStoredAmount', () => {
+  it('gives the extra cent to the client', () => {
+    expect(splitStoredAmount('10.01')).toEqual({
+      freelancerCents: 500,
+      clientCents: 501,
+    })
+  })
+
+  it('rejects a split that would pay the freelancer nothing', () => {
+    expect(splitStoredAmount('0.01')).toBeNull()
+  })
+})
 
 describe('formatStoredAmount', () => {
   it('keeps both decimal places', () => {

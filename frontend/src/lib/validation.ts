@@ -43,6 +43,15 @@ export function formatCents(cents: number) {
   })
 }
 
+/** Half to the freelancer, remainder to the client. A 1-cent total cannot be split. */
+export function splitStoredAmount(value: string) {
+  const cents = amountToCents(value)
+  if (cents === null) return null
+  const freelancerCents = Math.floor(cents / 2)
+  if (freelancerCents <= 0) return null
+  return { freelancerCents, clientCents: cents - freelancerCents }
+}
+
 /** Two decimal places for a stored money string. Unknown text is left unchanged. */
 export function formatStoredAmount(value: string) {
   const cents = amountToCents(value)

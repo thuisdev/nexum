@@ -3,6 +3,7 @@ import { FormField } from '@/components/ui/FormField'
 import { Modal, ModalActions } from '@/components/ui/Modal'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
+import { formatCents, formatStoredAmount, splitStoredAmount } from '@/lib/validation'
 import type { ProjectOpenDispute } from '@/types/project'
 
 export type DisputePanelProps = {
@@ -35,6 +36,7 @@ export type ResolveDisputeDialogProps = {
   onConfirm: (outcome: string, resolution: string) => void
   loading?: boolean
   dispute: ProjectOpenDispute
+  amount?: string
 }
 
 export function ResolveDisputeDialog({
@@ -43,6 +45,7 @@ export function ResolveDisputeDialog({
   onConfirm,
   loading = false,
   dispute,
+  amount,
 }: ResolveDisputeDialogProps) {
   const [outcome, setOutcome] = useState('RESOLVED_FREELANCER')
   const [resolution, setResolution] = useState('')
@@ -54,6 +57,23 @@ export function ResolveDisputeDialog({
   }
 
   const resolutionTooShort = resolution.trim().length < 5
+  const formattedAmount = amount ? formatStoredAmount(amount) : null
+  const split = amount ? splitStoredAmount(amount) : null
+  const splitTooSmall = outcome === 'SPLIT' && Boolean(amount) && !split
+  const outcomeText =
+    outcome === 'SPLIT'
+      ? split
+        ? `Freelancer receives ${formatCents(split.freelancerCents)} USDC. Client receives ${formatCents(split.clientCents)} USDC.`
+        : amount
+          ? 'This amount is too small to split.'
+          : null
+      : outcome === 'RESOLVED_CLIENT'
+        ? formattedAmount
+          ? `Refunds ${formattedAmount} USDC to the client.`
+          : null
+        : formattedAmount
+          ? `Releases ${formattedAmount} USDC to the freelancer.`
+          : null
 
   return (
     <Modal
@@ -67,7 +87,7 @@ export function ResolveDisputeDialog({
           confirmLabel="Resolve"
           confirmVariant="approve"
           loading={loading}
-          confirmDisabled={resolutionTooShort}
+          confirmDisabled={resolutionTooShort || splitTooSmall}
         />
       }
     >
@@ -80,6 +100,9 @@ export function ResolveDisputeDialog({
         <option value="RESOLVED_CLIENT">Rule for client</option>
         <option value="SPLIT">Split outcome</option>
       </Select>
+      {outcomeText && (
+        <p className="text-sm text-ink-600">{outcomeText}</p>
+      )}
       <FormField
         label="Resolution note"
         helper="At least 5 characters"

@@ -1217,6 +1217,11 @@ function ProjectDetailContent() {
               }
               loading={actionLoading}
               dispute={project.openDispute}
+              amount={
+                project.milestones.find(
+                  (milestone) => milestone.id === project.openDispute?.milestoneId,
+                )?.amount
+              }
             />
           </>
         )}
