@@ -7,8 +7,9 @@ import { StatusBadge, type StatusBadgeStatus } from '@/components/ui/StatusBadge
 import { Tag } from '@/components/ui/Tag'
 import { VerifiedIcon } from '@/components/ui/VerifiedIcon'
 import { milestoneProgressLabel, milestoneProgressPercent } from '@/lib/projectDisplay'
-import { ROUTES } from '@/router/routes'
+import { formatStoredAmount } from '@/lib/validation'
 import { cn } from '@/lib/utils'
+import { ROUTES } from '@/router/routes'
 
 export type ProjectDetailParty = {
   id: string
@@ -167,7 +168,7 @@ export function ProjectDetailHero({
               Total budget
             </span>
             <p className="font-mono text-[28px] font-medium leading-[34px] text-ink-900 md:text-[32px]">
-              {budget}{' '}
+              {formatStoredAmount(budget)}{' '}
               <span className="font-sans text-base font-normal text-ink-400">
                 {currency}
               </span>

@@ -2,6 +2,7 @@ import { Download } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { StatusBadge, type StatusBadgeStatus } from '@/components/ui/StatusBadge'
 import { formatRelativeTime } from '@/lib/projectDisplay'
+import { formatStoredAmount } from '@/lib/validation'
 import { cn } from '@/lib/utils'
 import type { MilestoneSubmission } from '@/types/project'
 
@@ -70,7 +71,7 @@ export function MilestoneCard({
             <p className="text-sm leading-5 text-ink-600">{description}</p>
           )}
           <p className="font-mono text-xs leading-4 text-ink-400">
-            {amount} USDC · Due {deadline}
+            {formatStoredAmount(amount)} USDC · Due {deadline}
             {paidAt ? ` · Paid ${formatRelativeTime(paidAt)}` : null}
           </p>
         </div>

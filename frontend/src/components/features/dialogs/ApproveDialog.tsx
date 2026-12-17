@@ -1,4 +1,5 @@
 import { Modal, ModalActions } from '@/components/ui/Modal'
+import { formatStoredAmount } from '@/lib/validation'
 
 export type ApproveDialogProps = {
   open: boolean
@@ -34,7 +35,7 @@ export function ApproveDialog({
     >
       <p className="text-base leading-6 text-ink-900">
         This releases{' '}
-        <span className="font-mono font-medium">{amount} USDC</span> to{' '}
+        <span className="font-mono font-medium">{formatStoredAmount(amount)} USDC</span> to{' '}
         {recipient}.
       </p>
       <p className="text-sm text-ink-500">This can&apos;t be undone.</p>

@@ -12,6 +12,7 @@ import { Tag } from '@/components/ui/Tag'
 import { VerifiedIcon } from '@/components/ui/VerifiedIcon'
 import { ROUTES } from '@/router/routes'
 import { cn } from '@/lib/utils'
+import { formatStoredAmount } from '@/lib/validation'
 
 export type ProjectCardVariant = 'jobboard' | 'client' | 'freelancer'
 export type ClientCardState = 'in_progress' | 'draft'
@@ -307,7 +308,7 @@ export function ProjectCard({
           )}
         >
         <p className="font-mono text-xl font-medium leading-[26px] text-ink-900">
-          {amount}{' '}
+          {formatStoredAmount(amount)}{' '}
           <span className="font-sans text-[13px] font-normal text-ink-400">
             {currency}
           </span>

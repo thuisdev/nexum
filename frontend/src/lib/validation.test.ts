@@ -12,6 +12,7 @@ import {
 describe('formatStoredAmount', () => {
   it('keeps both decimal places', () => {
     expect(formatStoredAmount('1000.10')).toBe(formatCents(100010))
+    expect(formatStoredAmount('10.5')).toBe(formatCents(1050))
     expect(formatStoredAmount('0.40')).toBe(formatCents(40))
   })
 
