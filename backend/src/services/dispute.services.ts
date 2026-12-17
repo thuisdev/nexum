@@ -1,4 +1,5 @@
 import { prisma } from '../lib/prisma.js';
+import { disputeResolvedMessage } from '../lib/disputeMessage.js';
 import type { Role } from '../generated/prisma/enums.js';
 import { DisputeStatus } from '../generated/prisma/enums.js';
 import type {
@@ -459,7 +460,14 @@ export const resolveDispute = async (
           userId: notifyId,
           projectId: project.id,
           type: 'DISPUTE_RESOLVED',
-          message: `Dispute resolved on "${dispute.milestone.title}"`,
+          message: disputeResolvedMessage({
+            title: dispute.milestone.title,
+            outcome: input.outcome,
+            currency: project.currency,
+            amount: dispute.milestone.amount,
+            freelancerShare: splitShares?.freelancerShare,
+            clientShare: splitShares?.clientShare,
+          }),
         },
       });
     }
