@@ -6,6 +6,7 @@ import {
   canSubmitMilestone,
   canWithdrawApplication,
   displayName,
+  escrowStatusCopy,
   formatDeadline,
   mapMilestoneStatus,
   milestoneProgressLabel,
@@ -181,6 +182,21 @@ describe('canCancelProject', () => {
         'client-1',
       ),
     ).toBe(false)
+  })
+})
+
+describe('escrowStatusCopy', () => {
+  it('does not say a completed project is still locked', () => {
+    expect(escrowStatusCopy('COMPLETED', 'RELEASED')).toContain('complete')
+    expect(escrowStatusCopy('COMPLETED', 'RELEASED')).not.toContain('locked')
+  })
+
+  it('says a cancelled project was refunded', () => {
+    expect(escrowStatusCopy('CANCELLED', 'REFUNDED')).toContain('refunded')
+  })
+
+  it('keeps an active project locked', () => {
+    expect(escrowStatusCopy('IN_PROGRESS', 'FUNDED')).toContain('locked')
   })
 })
 

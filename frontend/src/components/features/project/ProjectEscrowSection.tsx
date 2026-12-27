@@ -2,10 +2,12 @@ import { Gavel, Shield } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { DisputePanel } from '@/components/features/dialogs/ResolveDisputeDialog'
 import type { DisputeCta } from '@/lib/projectDisplay'
+import { escrowStatusCopy } from '@/lib/projectDisplay'
 import type { ProjectOpenDispute } from '@/types/project'
 
 export type ProjectEscrowSectionProps = {
-  funded?: boolean
+  status?: string
+  escrowStatus?: string
   disputeCta?: DisputeCta | null
   openDispute?: ProjectOpenDispute | null
   onOpenDispute?: () => void
@@ -14,7 +16,8 @@ export type ProjectEscrowSectionProps = {
 }
 
 export function ProjectEscrowSection({
-  funded = false,
+  status = 'DRAFT',
+  escrowStatus = 'NOT_FUNDED',
   disputeCta = null,
   openDispute,
   onOpenDispute,
@@ -47,9 +50,7 @@ export function ProjectEscrowSection({
                 ? openDispute?.status === 'IN_REVIEW'
                   ? 'An arbiter is reviewing this milestone. Escrow stays locked until a decision is made.'
                   : 'A dispute is open. Escrow stays locked until an arbiter decides.'
-                : funded
-                  ? 'Budget is locked in escrow. Funds release per milestone after approval — either side can request an arbiter if something goes wrong.'
-                  : 'Once funded, the full budget locks in escrow until milestones are approved. Either side can request an independent arbiter if needed.'}
+                : escrowStatusCopy(status, escrowStatus)}
             </p>
           </div>
         </div>

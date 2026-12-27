@@ -132,6 +132,25 @@ export function resolveFreelancerCardStatus(
   return { status: mapProjectStatus(project.status) }
 }
 
+export function escrowStatusCopy(status: string, escrowStatus: string) {
+  if (status === 'CANCELLED') {
+    return 'The project was cancelled and the budget was refunded.'
+  }
+  if (escrowStatus === 'SPLIT') {
+    return 'A dispute was split. Part of the budget went to the freelancer and the rest was refunded.'
+  }
+  if (status === 'COMPLETED' && escrowStatus === 'REFUNDED') {
+    return 'The project is complete. The budget was refunded.'
+  }
+  if (status === 'COMPLETED' || escrowStatus === 'RELEASED') {
+    return 'The project is complete. Milestone payments have been released.'
+  }
+  if (escrowStatus === 'FUNDED' || status === 'IN_PROGRESS') {
+    return 'Budget is locked in escrow. Funds release per milestone after approval — either side can request an arbiter if something goes wrong.'
+  }
+  return 'Once funded, the full budget locks in escrow until milestones are approved. Either side can request an independent arbiter if needed.'
+}
+
 export function projectEscrowFunded(
   project: Pick<Project, 'escrowStatus' | 'status'>,
 ): boolean {

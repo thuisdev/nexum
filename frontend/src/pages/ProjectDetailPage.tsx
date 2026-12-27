@@ -1115,7 +1115,8 @@ function ProjectDetailContent() {
 
           {mode === 'full' && (
             <ProjectEscrowSection
-              funded={project ? projectEscrowFunded(project) : false}
+              status={project?.status}
+              escrowStatus={project?.escrowStatus}
               disputeCta={disputeCta}
               openDispute={project?.openDispute}
               onOpenDispute={() => setDisputeOpen(true)}
