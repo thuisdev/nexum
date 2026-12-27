@@ -16,6 +16,7 @@ export interface Milestone {
   status: string
   paidAt?: string | null
   completedAt?: string | null
+  payoutMethod?: string | null
   latestSubmission?: MilestoneSubmission | null
 }
 

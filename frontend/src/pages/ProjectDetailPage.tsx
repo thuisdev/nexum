@@ -831,6 +831,7 @@ function ProjectDetailContent() {
             : undefined
         }
         paidAt={milestone.paidAt}
+        payoutMethod={milestone.payoutMethod}
         {...cardAction}
       />
     )

@@ -22,6 +22,7 @@ type MilestoneWithLatestSubmission = Prisma.MilestoneGetPayload<{
       orderBy: { version: 'desc' };
       take: 1;
     };
+    approval: { select: { payoutMethod: true } };
   };
 }>;
 
@@ -43,6 +44,8 @@ const serializeMilestone = (
     createdAt: milestone.createdAt.toISOString(),
     completedAt: milestone.completedAt?.toISOString() ?? null,
     paidAt: milestone.paidAt?.toISOString() ?? null,
+    payoutMethod:
+      'approval' in milestone ? (milestone.approval?.payoutMethod ?? null) : null,
     latestSubmission: latest
       ? {
           id: latest.id,
@@ -217,6 +220,7 @@ export const getProjectById = async (
             orderBy: { version: 'desc' },
             take: 1,
           },
+          approval: { select: { payoutMethod: true } },
         },
       },
       client: { select: clientPublicSelect },

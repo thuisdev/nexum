@@ -2,7 +2,7 @@ import { Download } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { StatusBadge, type StatusBadgeStatus } from '@/components/ui/StatusBadge'
 import { formatRelativeTime } from '@/lib/projectDisplay'
-import { formatStoredAmount } from '@/lib/validation'
+import { formatCents, formatStoredAmount, splitStoredAmount } from '@/lib/validation'
 import { cn } from '@/lib/utils'
 import type { MilestoneSubmission } from '@/types/project'
 
@@ -22,6 +22,7 @@ export type MilestoneCardProps = {
   hasAttachment?: boolean
   onDownloadAttachment?: () => void
   paidAt?: string | null
+  payoutMethod?: string | null
   className?: string
 }
 
@@ -41,8 +42,16 @@ export function MilestoneCard({
   hasAttachment,
   onDownloadAttachment,
   paidAt,
+  payoutMethod,
   className,
 }: MilestoneCardProps) {
+  const split =
+    payoutMethod === 'SIMULATED_SPLIT' ? splitStoredAmount(amount) : null
+  const settlement = split
+    ? ` · Split ${formatCents(split.freelancerCents)} freelancer, ${formatCents(split.clientCents)} client`
+    : paidAt
+      ? ` · Paid ${formatRelativeTime(paidAt)}`
+      : null
   const showSubmission =
     submission &&
     (status === 'SUBMITTED' ||
@@ -72,7 +81,7 @@ export function MilestoneCard({
           )}
           <p className="font-mono text-xs leading-4 text-ink-400">
             {formatStoredAmount(amount)} USDC · Due {deadline}
-            {paidAt ? ` · Paid ${formatRelativeTime(paidAt)}` : null}
+            {settlement}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
