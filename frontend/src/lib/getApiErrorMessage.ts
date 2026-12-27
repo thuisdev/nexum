@@ -81,6 +81,13 @@ export async function parseJsonBlobErrorBody(error: unknown): Promise<void> {
   }
 }
 
+export function getRequestErrorMessage(error: unknown, fallback: string) {
+  if (axios.isAxiosError(error) && !error.response) {
+    return 'Could not reach the server. Try again.'
+  }
+  return getApiErrorMessage(error, fallback)
+}
+
 export function getApiErrorMessage(error: unknown, fallback = 'Something went wrong'): string {
   if (axios.isAxiosError(error)) {
     const data = error.response?.data as

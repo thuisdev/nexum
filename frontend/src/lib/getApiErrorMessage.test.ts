@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { getApiErrorMessage, parseJsonBlobErrorBody } from './getApiErrorMessage'
+import { getApiErrorMessage, getRequestErrorMessage, parseJsonBlobErrorBody } from './getApiErrorMessage'
 
 function axiosError(data: unknown) {
   return {
@@ -51,6 +51,13 @@ describe('getApiErrorMessage', () => {
     )
 
     expect(message).toBe('Forbidden')
+  })
+
+  it('does not blame the password when the server was not reached', () => {
+    const error = { isAxiosError: true }
+    expect(getRequestErrorMessage(error, 'Wrong email or password.')).toBe(
+      'Could not reach the server. Try again.',
+    )
   })
 
   it('reads a JSON error that arrived as a blob', async () => {

@@ -9,7 +9,7 @@ import { InlineAlert } from '@/components/ui/InlineAlert'
 import { Input } from '@/components/ui/Input'
 import { Link } from '@/components/ui/Link'
 import { useAuth } from '@/hooks/useAuth'
-import { getApiErrorMessage } from '@/lib/getApiErrorMessage'
+import { getRequestErrorMessage } from '@/lib/getApiErrorMessage'
 import { getPostAuthRedirect } from '@/lib/authRedirect'
 import { loginSchema, type LoginInput } from '@/lib/validation'
 import { ROUTES } from '@/router/routes'
@@ -44,7 +44,7 @@ export default function LoginPage() {
       await login(data)
       navigate(getPostAuthRedirect(from), { replace: true })
     } catch (err) {
-      setError(getApiErrorMessage(err, 'Wrong email or password.'))
+      setError(getRequestErrorMessage(err, 'Wrong email or password.'))
     }
   }
 

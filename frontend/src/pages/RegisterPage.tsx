@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/Input'
 import { Link } from '@/components/ui/Link'
 import { Select } from '@/components/ui/Select'
 import { useAuth } from '@/hooks/useAuth'
-import { getApiErrorMessage } from '@/lib/getApiErrorMessage'
+import { getRequestErrorMessage } from '@/lib/getApiErrorMessage'
 import { getPostAuthRedirect } from '@/lib/authRedirect'
 import { registerSchema, type RegisterInput } from '@/lib/validation'
 import { ROUTES } from '@/router/routes'
@@ -60,7 +60,7 @@ export default function RegisterPage() {
       })
       navigate(getPostAuthRedirect(from), { replace: true })
     } catch (err) {
-      setError(getApiErrorMessage(err, 'Email already in use.'))
+      setError(getRequestErrorMessage(err, 'Email already in use.'))
     }
   }
 
