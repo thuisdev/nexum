@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { Prisma } from '../generated/prisma/client.js';
 import type { Role } from '../generated/prisma/enums.js';
 import { prisma } from '../lib/prisma.js';
+import { formatMoney } from '../lib/disputeMessage.js';
 import type { SubmitMilestoneInput } from '../schemas/milestone.schema.js';
 
 const simulatedPayoutRef = () =>
@@ -116,8 +117,8 @@ export const releaseMilestonePayout = async (
     }
 
     const paymentMessage = isSplit
-      ? `${payoutAmount.toString()} ${milestone.project.currency} released as a split for "${milestone.title}"`
-      : `${payoutAmount.toString()} ${milestone.project.currency} released for "${milestone.title}"`;
+      ? `${formatMoney(payoutAmount)} ${milestone.project.currency} released as a split for "${milestone.title}"`
+      : `${formatMoney(payoutAmount)} ${milestone.project.currency} released for "${milestone.title}"`;
 
     await tx.notification.create({
       data: {

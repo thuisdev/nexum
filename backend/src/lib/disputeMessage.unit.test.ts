@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { Prisma } from '../generated/prisma/client.js';
-import { disputeResolvedMessage } from './disputeMessage.js';
+import { disputeResolvedMessage, formatMoney } from './disputeMessage.js';
+
+describe('formatMoney', () => {
+  it('keeps both decimal places', () => {
+    expect(formatMoney(new Prisma.Decimal('400'))).toBe('400.00');
+    expect(formatMoney('400.5')).toBe('400.50');
+  });
+});
 
 describe('disputeResolvedMessage', () => {
   it('says when the freelancer is paid', () => {
