@@ -72,7 +72,7 @@ import {
   mapMilestoneStatus,
   mapProjectStatus,
   previewClientName,
-  projectEscrowFunded,
+  escrowBadgeLabel,
   resolveClientCardStatus,
   resolveDisputeCta,
   resolveFreelancerCardStatus,
@@ -1014,15 +1014,15 @@ function ProjectDetailContent() {
             status={statusInfo.status}
             statusLabel={statusInfo.label}
             skills={skills}
-            escrowFunded={
+            escrowLabel={
               mode === 'full' && project
-                ? projectEscrowFunded(project)
+                ? escrowBadgeLabel(project.status, project.escrowStatus)
                 : preview
-                  ? projectEscrowFunded({
-                      escrowStatus: preview.escrowStatus ?? 'NOT_FUNDED',
-                      status: preview.status,
-                    })
-                  : undefined
+                  ? escrowBadgeLabel(
+                      preview.status,
+                      preview.escrowStatus ?? 'NOT_FUNDED',
+                    )
+                  : null
             }
             milestoneCount={milestoneStats.total}
             milestonesPaid={milestoneStats.paid}

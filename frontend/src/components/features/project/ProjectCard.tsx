@@ -35,7 +35,7 @@ export type ProjectCardProps = {
   timeAgo?: string
   deadline?: string
   tags?: string[]
-  escrowFunded?: boolean
+  escrowLabel?: string | null
   milestoneCount?: number
   applicantCount?: number
   /** Structured progress (cards-build) */
@@ -79,7 +79,7 @@ export function ProjectCard({
   timeAgo,
   deadline,
   tags = [],
-  escrowFunded,
+  escrowLabel,
   milestoneCount,
   applicantCount,
   milestonesDone,
@@ -191,7 +191,7 @@ export function ProjectCard({
       <div className="flex min-h-10 items-center justify-between gap-2">
         {renderTopLeft()}
         <div className="flex shrink-0 items-center gap-2">
-          {isJobboard && <EscrowLockBadge funded={escrowFunded} />}
+          {isJobboard && <EscrowLockBadge label={escrowLabel} />}
           {isJobboard && timeAgo ? (
             <span className="text-xs leading-4 text-ink-400">{timeAgo}</span>
           ) : status ? (
@@ -241,7 +241,7 @@ export function ProjectCard({
             )}
             {(clientState === 'draft' || clientState === 'in_progress') && (
               <div className="flex items-center gap-2">
-                <EscrowLockBadge funded={escrowFunded} />
+                <EscrowLockBadge label={escrowLabel} />
                 {milestoneCount !== undefined && (
                   <MilestoneCount count={milestoneCount} />
                 )}
@@ -273,7 +273,7 @@ export function ProjectCard({
               </div>
             )}
             <div className="flex items-center gap-2">
-              <EscrowLockBadge funded={escrowFunded} />
+              <EscrowLockBadge label={escrowLabel} />
               {milestoneCount !== undefined && (
                 <MilestoneCount count={milestoneCount} />
               )}

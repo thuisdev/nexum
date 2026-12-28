@@ -6,6 +6,7 @@ import {
   canSubmitMilestone,
   canWithdrawApplication,
   displayName,
+  escrowBadgeLabel,
   escrowStatusCopy,
   formatDeadline,
   mapMilestoneStatus,
@@ -182,6 +183,22 @@ describe('canCancelProject', () => {
         'client-1',
       ),
     ).toBe(false)
+  })
+})
+
+describe('escrowBadgeLabel', () => {
+  it('does not call a released escrow funded', () => {
+    expect(escrowBadgeLabel('COMPLETED', 'RELEASED')).toBe('Escrow released')
+  })
+
+  it('names a refund and a split', () => {
+    expect(escrowBadgeLabel('CANCELLED', 'REFUNDED')).toBe('Escrow refunded')
+    expect(escrowBadgeLabel('COMPLETED', 'SPLIT')).toBe('Escrow split')
+  })
+
+  it('keeps an open job funded', () => {
+    expect(escrowBadgeLabel('FUNDED', 'FUNDED')).toBe('Escrow funded')
+    expect(escrowBadgeLabel('DRAFT', 'NOT_FUNDED')).toBeNull()
   })
 })
 

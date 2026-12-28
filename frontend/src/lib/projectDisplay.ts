@@ -151,6 +151,15 @@ export function escrowStatusCopy(status: string, escrowStatus: string) {
   return 'Once funded, the full budget locks in escrow until milestones are approved. Either side can request an independent arbiter if needed.'
 }
 
+/** Label for the lock, or null when escrow was never funded. */
+export function escrowBadgeLabel(status: string, escrowStatus: string) {
+  if (status === 'CANCELLED' || escrowStatus === 'REFUNDED') return 'Escrow refunded'
+  if (escrowStatus === 'SPLIT') return 'Escrow split'
+  if (status === 'COMPLETED' || escrowStatus === 'RELEASED') return 'Escrow released'
+  if (escrowStatus === 'FUNDED' || status === 'IN_PROGRESS') return 'Escrow funded'
+  return null
+}
+
 export function projectEscrowFunded(
   project: Pick<Project, 'escrowStatus' | 'status'>,
 ): boolean {
@@ -231,7 +240,7 @@ export function jobToCardProps(job: JobBoardProject) {
     partyName: displayName(job.client),
     tags: job.skills,
     milestoneCount: job.milestoneCount,
-    escrowFunded: job.escrowStatus === 'FUNDED',
+    escrowLabel: job.escrowStatus === 'FUNDED' ? 'Escrow funded' : null,
     timeAgo: formatRelativeTime(job.createdAt),
   }
 }
@@ -273,7 +282,7 @@ export function projectToClientCardProps(project: Project) {
         : ('in_progress' as const),
     draftMeta: projectDraftMeta(project),
     milestoneCount: project.milestones.length,
-    escrowFunded: projectEscrowFunded(project),
+    escrowLabel: escrowBadgeLabel(project.status, project.escrowStatus),
     applicantCount: canReviewApplicants ? applicantCount : undefined,
     showReviewApplicants: canReviewApplicants,
     ...party,
@@ -300,7 +309,7 @@ export function projectToFreelancerCardProps(
       ? ('invited' as const)
       : ('in_progress' as const),
     milestoneCount: project.milestones.length,
-    escrowFunded: projectEscrowFunded(project),
+    escrowLabel: escrowBadgeLabel(project.status, project.escrowStatus),
     ...(project.client
       ? {
           partyId: project.client.id,

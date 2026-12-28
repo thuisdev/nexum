@@ -24,7 +24,7 @@ export type ProjectDetailHeroProps = {
   status: StatusBadgeStatus
   statusLabel?: string
   skills: string[]
-  escrowFunded?: boolean
+  escrowLabel?: string | null
   milestoneCount?: number
   milestonesPaid?: number
   milestonesRefunded?: number
@@ -62,7 +62,7 @@ export function ProjectDetailHero({
   status,
   statusLabel,
   skills,
-  escrowFunded,
+  escrowLabel,
   milestoneCount,
   milestonesPaid,
   milestonesRefunded = 0,
@@ -119,10 +119,10 @@ export function ProjectDetailHero({
             </div>
           )}
 
-          {(escrowFunded ||
+          {(escrowLabel ||
             (milestoneCount !== undefined && milestoneCount > 0)) && (
             <div className="flex flex-wrap items-center gap-2.5">
-              <EscrowLockBadge funded={escrowFunded} />
+              <EscrowLockBadge label={escrowLabel} />
               {milestoneCount !== undefined && milestoneCount > 0 && (
                 <MilestoneCount count={milestoneCount} />
               )}

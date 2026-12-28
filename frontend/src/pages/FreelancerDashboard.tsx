@@ -15,7 +15,7 @@ import {
 import { getApiErrorMessage } from '@/lib/getApiErrorMessage'
 import { listMyApplications, withdrawApplication } from '@/lib/applications.api'
 import { acceptInvite, declineInvite, listProjects } from '@/lib/projects.api'
-import { displayName, formatRelativeTime, projectEscrowFunded, projectToFreelancerCardProps } from '@/lib/projectDisplay'
+import { displayName, escrowBadgeLabel, formatRelativeTime, projectToFreelancerCardProps } from '@/lib/projectDisplay'
 import { ROUTES } from '@/router/routes'
 import { useAuth } from '@/hooks/useAuth'
 import type { Project } from '@/types/project'
@@ -257,7 +257,10 @@ export default function FreelancerDashboard() {
               tags={application.project.skills}
               timeAgo={formatRelativeTime(application.createdAt)}
               milestoneCount={application.project.milestoneCount}
-              escrowFunded={projectEscrowFunded(application.project)}
+              escrowLabel={escrowBadgeLabel(
+                application.project.status,
+                application.project.escrowStatus,
+              )}
               freelancerState="in_progress"
               onCardClick={() => navigate(ROUTES.project(application.project.id))}
               submitLabel="Withdraw"
